@@ -416,6 +416,17 @@ $("#saveTokenBtn").onclick = () => {
 };
 $("#demoBtn").onclick = () => { demo = true; $("#setup").classList.remove("show"); start(); };
 
+// Opening the app counts as doing the "check your tweets" nudge: complete any that are due.
+async function clearNudges() {
+  try {
+    const r = await api(`/tasks?${new URLSearchParams({ label: "tweet-nudge" })}`);
+    const now = new Date();
+    for (const t of r.results || []) {
+      if (t.due && new Date(t.due.date) <= now) await api(`/tasks/${t.id}/close`, { method: "POST" });
+    }
+  } catch (e) { /* not important enough to bother you about */ }
+}
+
 async function start() {
   for (const el of cardEls.values()) el.remove();
   cardEls.clear(); history.length = 0; cleared = 0;
@@ -426,6 +437,7 @@ async function start() {
     total = queue.length;
     sync();
     if (demo) toast("Demo mode: nothing is saved to Todoist");
+    else clearNudges();
   } catch (e) {
     stage.innerHTML = `<div class="empty"><h2>Couldn't load bookmarks</h2><p>${esc(e.message)}</p></div>`;
     if (e.status === 401 || e.status === 403) $("#setup").classList.add("show");
