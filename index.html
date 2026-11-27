@@ -363,6 +363,12 @@ async function undo() {
   sync();
 }
 
+function randomOrder(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
 function shuffle() {
   if (queue.length < 2) return;
   const [first, ...rest] = queue;
@@ -410,7 +416,7 @@ async function start() {
   stage.innerHTML = `<div class="loading">Loading your bookmarks…</div>`;
   try {
     const tasks = await loadTasks();
-    queue = tasks.map(parseTask).sort((a, b) => (a.addedAt || "").localeCompare(b.addedAt || "")); // oldest first
+    queue = randomOrder(tasks.map(parseTask)); // random each time you open it
     total = queue.length;
     sync();
     if (demo) toast("Demo mode: nothing is saved to Todoist");
