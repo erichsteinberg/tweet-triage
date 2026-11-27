@@ -55,6 +55,12 @@
   .embed .twitter-tweet { margin: 0 auto !important; }
   .loading { color: var(--muted); font-size: 13px; padding: 20px 0; text-align: center; }
   .fallback { display: none; }
+  /* When the embed works it shows author, text and link itself: drop our chrome. */
+  .card { border: none; background: none; padding: 0; }
+  .card .card-head, .card .title { display: none; }
+  .card.no-embed, .card.slow { background: var(--card); border: 1px solid var(--line); padding: 12px; }
+  .card.no-embed .card-head, .card.slow .card-head { display: flex; }
+  .card.no-embed .title, .card.slow .title { display: block; }
   .card.no-embed .fallback, .card.slow .fallback { display: block; }
   .card.no-embed .embed { display: none; }
   .card.slow .embed .loading { display: none; }
@@ -265,8 +271,7 @@ function buildCard(t) {
     </div>
     <p class="title">${esc(t.title)}</p>
     <div class="embed"><div class="loading">Loading tweet…</div></div>
-    <div class="fallback"><div class="note"></div><div class="text">${renderText(t.description || t.title)}</div></div>
-    ${t.description ? `<details class="saved"><summary>Saved text (includes full thread)</summary><div class="text">${renderText(t.description)}</div></details>` : ""}`;
+    <div class="fallback"><div class="note"></div><div class="text">${renderText(t.description || t.title)}</div></div>`;
   embedTweet(el, t);
   return el;
 }
