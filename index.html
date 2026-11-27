@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Triage">
@@ -19,7 +19,8 @@
             --btn: #1e2126; --btn-text: #e7e9ea; }
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; height: 100%; touch-action: pan-y; -webkit-text-size-adjust: 100%; }
+  button { touch-action: manipulation; }
   body {
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text);
@@ -90,7 +91,7 @@
   #setup { position: fixed; inset: 0; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
   #setup.show { display: flex; }
   #setup .box { max-width: 420px; width: 100%; }
-  #setup input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; margin: 10px 0; }
+  #setup input { font-size: 16px !important; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; margin: 10px 0; }
   #setup .actions { display: flex; gap: 8px; }
   #setup button { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--btn); color: var(--btn-text); font-weight: 600; }
   #setup button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -378,6 +379,11 @@ function shuffle() {
 }
 
 // ---------- Wiring ----------
+// No zooming: iOS ignores user-scalable=no in some cases, so block pinch and double-tap directly.
+["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener("touchend", e => { const now = Date.now(); if (now - lastTouchEnd < 300) e.preventDefault(); lastTouchEnd = now; }, { passive: false });
 const destRow = $("#destRow");
 CONFIG.destinations.forEach(d => {
   const b = document.createElement("button");
