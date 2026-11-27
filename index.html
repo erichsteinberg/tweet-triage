@@ -32,7 +32,7 @@
   header { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: var(--bg); }
   .top { display: flex; align-items: center; gap: 8px; }
   .top h1 { font-size: 16px; margin: 0; flex: 1; }
-  .count { font-size: 13px; color: var(--muted); }
+  .count { font-size: 14px; color: var(--muted); flex: 1; }
   .count b { color: var(--text); }
   .icon-btn { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px;
               padding: 4px 9px; font-size: 14px; }
@@ -77,13 +77,12 @@
   nav { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
         background: var(--bg); display: grid; gap: 6px; }
   .row { display: grid; gap: 6px; }
-  .row.r1 { grid-template-columns: 2fr 1.4fr 1fr; }
-  .row.r2 { grid-template-columns: repeat(4, 1fr); }
+  .row.r1 { grid-template-columns: 2fr 1fr; }
+  .row.r2 { grid-template-columns: repeat(3, 1fr); }
   nav button { background: var(--btn); color: var(--btn-text); border: 1px solid var(--line); border-radius: 12px;
                padding: 11px 4px; font-size: 14px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
   nav button:active { transform: scale(.96); }
   nav button.done { background: var(--done); border-color: var(--done); color: #fff; }
-  nav button.today { border-color: var(--today); }
   nav button:disabled { opacity: .4; }
   kbd { display: none; font: 11px ui-monospace, monospace; opacity: .6; margin-left: 4px; }
   @media (hover: hover) and (pointer: fine) { kbd { display: inline; } }
@@ -107,11 +106,10 @@
 
 <header>
   <div class="top">
-    <h1>Tweet Triage</h1>
     <span class="count" id="count"></span>
-    <button class="icon-btn" id="undoBtn" title="Undo (U)" disabled>↩︎</button>
-    <button class="icon-btn" id="shuffleBtn" title="Shuffle">🔀</button>
-    <button class="icon-btn" id="settingsBtn" title="Settings">⚙︎</button>
+    <button class="icon-btn" id="undoBtn" title="Undo (U)" disabled>Undo</button>
+    <button class="icon-btn" id="shuffleBtn" title="Shuffle">Shuffle</button>
+    <button class="icon-btn" id="settingsBtn" title="Settings">Settings</button>
   </div>
   <div class="bar"><div id="barFill"></div></div>
 </header>
@@ -120,18 +118,19 @@
 
 <nav id="actions">
   <div class="row r1">
-    <button class="done" data-act="done">✅ Done<kbd>D</kbd></button>
-    <button class="today" data-act="today">⚡ Do today<kbd>T</kbd></button>
-    <button data-act="skip">⏭ Skip<kbd>␣</kbd></button>
+    <button class="done" data-act="done">Done<kbd>D</kbd></button>
+    <button data-act="skip">Skip<kbd>Space</kbd></button>
   </div>
-  <div class="row r2" id="destRow"></div>
+  <div class="row r2" id="destRow">
+    <button data-act="try">Try it<kbd>T</kbd></button>
+  </div>
 </nav>
 
 <div id="setup">
   <div class="box">
     <h2>Connect Todoist</h2>
     <p>Paste your Todoist API token. Find it in Todoist → Settings → Integrations → Developer.
-      <a href="https://app.todoist.com/app/settings/integrations/developer" target="_blank" rel="noopener">Open that page ↗</a></p>
+      <a href="https://app.todoist.com/app/settings/integrations/developer" target="_blank" rel="noopener">Open that page</a></p>
     <p>It's saved only in this browser.</p>
     <input id="tokenInput" type="password" placeholder="API token" autocomplete="off">
     <div class="actions">
@@ -147,12 +146,10 @@
 // ---------- Config: your Todoist sections ----------
 const CONFIG = {
   bookmarksSectionId: "6hFpQXxPRg6G24w9",   // Inbox › Tweet Boomarks
-  inboxProjectId: "6J2RGfXVgxR83CFh",       // Inbox (for "Do today")
+  inboxProjectId: "6J2RGfXVgxR83CFh",       // Inbox (for "Try it")
   destinations: [
-    { key: "r", label: "Reading", emoji: "📖", sectionId: "6j4MPF9xVV2cjCwh" },
-    { key: "m", label: "Memory",  emoji: "🧠", sectionId: "6hj7f6gCmMqqrqvh" },
-    { key: "j", label: "Jobs",    emoji: "💼", sectionId: "6hj7XF78vpRQ2cX9" },
-    { key: "s", label: "Store",   emoji: "📦", sectionId: "6hRcQHVp6hxw6v8h" },
+    { key: "j", label: "Jobs", sectionId: "6hj7XF78vpRQ2cX9" },  // Job Bulletin Board
+    { key: "k", label: "Keep", sectionId: "6hRcQHVp6hxw6v8h" },  // Store
   ],
   preload: 2,           // how many upcoming tweets to load in the background
   embedTimeoutMs: 8000, // fall back to saved text after this
@@ -267,7 +264,7 @@ function buildCard(t) {
     <div class="card-head">
       <span class="author">${t.author ? "@" + esc(t.author) : ""}</span>
       <span>${ago(t.addedAt)}</span>
-      ${t.url ? `<a class="open" href="${esc(t.url)}" target="_blank" rel="noopener">Open on X ↗</a>` : ""}
+      ${t.url ? `<a class="open" href="${esc(t.url)}" target="_blank" rel="noopener">Open on X</a>` : ""}
     </div>
     <p class="title">${esc(t.title)}</p>
     <div class="embed"><div class="loading">Loading tweet…</div></div>
@@ -314,8 +311,8 @@ function sync() {
   });
   if (!queue.length) {
     stage.insertAdjacentHTML("beforeend", total
-      ? `<div class="empty"><div class="big">🎉</div><h2>All clear</h2><p>${cleared} tweet${cleared === 1 ? "" : "s"} triaged. Nothing left in Tweet Bookmarks.</p></div>`
-      : `<div class="empty"><div class="big">📭</div><h2>No bookmarks</h2><p>Tweet Bookmarks is empty.</p></div>`);
+      ? `<div class="empty"><h2>All clear</h2><p>${cleared} tweet${cleared === 1 ? "" : "s"} triaged. Nothing left in Tweet Bookmarks.</p></div>`
+      : `<div class="empty"><h2>No bookmarks</h2><p>Tweet Bookmarks is empty.</p></div>`);
   }
   $("#count").innerHTML = `<b>${cleared}</b> cleared · <b>${queue.length}</b> left`;
   $("#barFill").style.width = total ? `${(cleared / total) * 100}%` : "0";
@@ -340,15 +337,12 @@ async function act(kind, dest) {
   try {
     if (kind === "done") await api(`/tasks/${t.id}/close`, { method: "POST" });
     else if (kind === "move") await moveTo(t.id, { section_id: dest.sectionId });
-    else if (kind === "today") {
-      await moveTo(t.id, { project_id: CONFIG.inboxProjectId });
-      await api(`/tasks/${t.id}`, { method: "POST", body: { due_string: "today" } });
-    }
+    else if (kind === "try") await moveTo(t.id, { project_id: CONFIG.inboxProjectId });
     history.push({ t, kind });
-    toast(kind === "done" ? "✅ Done" : kind === "today" ? "⚡ In Inbox, due today" : `${dest.emoji} Moved to ${dest.label}`);
+    toast(kind === "done" ? "Done" : kind === "try" ? "Moved to Inbox" : `Moved to ${dest.label}`);
   } catch (e) {
     queue.unshift(t); cleared--;
-    toast(e.status === 401 ? "Token rejected. Tap ⚙︎ to re-enter it." : `Didn't save: ${e.message}`);
+    toast(e.status === 401 ? "Token rejected. Tap Settings to re-enter it." : `Didn't save: ${e.message}`);
   }
   sync();
 }
@@ -359,10 +353,9 @@ async function undo() {
   const { t, kind } = h;
   try {
     if (kind === "done") await api(`/tasks/${t.id}/reopen`, { method: "POST" });
-    if (kind === "today") await api(`/tasks/${t.id}`, { method: "POST", body: { due_string: "no date" } });
     await moveTo(t.id, { section_id: CONFIG.bookmarksSectionId });
     queue.unshift(t); cleared--;
-    toast("↩︎ Undone");
+    toast("Undone");
   } catch (e) {
     history.push(h);
     toast(`Undo failed: ${e.message}`);
@@ -375,14 +368,14 @@ function shuffle() {
   const [first, ...rest] = queue;
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   queue = [...rest, first]; // new card on top; current one goes to the back
-  sync(); toast("🔀 Shuffled");
+  sync(); toast("Shuffled");
 }
 
 // ---------- Wiring ----------
 const destRow = $("#destRow");
 CONFIG.destinations.forEach(d => {
   const b = document.createElement("button");
-  b.innerHTML = `${d.emoji} ${d.label}<kbd>${d.key.toUpperCase()}</kbd>`;
+  b.innerHTML = `${d.label}<kbd>${d.key.toUpperCase()}</kbd>`;
   b.onclick = () => act("move", d);
   destRow.appendChild(b);
 });
@@ -397,7 +390,7 @@ document.addEventListener("keydown", (e) => {
   const dest = CONFIG.destinations.find(d => d.key === k);
   if (dest) return act("move", dest);
   if (k === "d") return act("done");
-  if (k === "t") return act("today");
+  if (k === "t") return act("try");
   if (k === " " || k === "arrowright") { e.preventDefault(); return act("skip"); }
   if (k === "u" || k === "z") return undo();
   if (k === "o" && queue[0]?.url) return window.open(queue[0].url, "_blank", "noopener");
